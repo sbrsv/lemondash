@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Device {
+  id              String   @id @default(uuid())
+  deviceToken     String   @unique
+  lsApiToken      String
+  lsApiTokenIv    String
+  lsStoreId       String
+  storeName       String   @default("")
+  lsWebhookId     String?           // LS webhook resource ID (for cleanup)
+  webhookSecret   String?           // HMAC signing secret for this store's webhook
+  fcmToken        String?
+  isPremium       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([lsStoreId])
+}
+
+model WebhookEvent {
+  id          Int       @id @default(autoincrement())
+  storeId     String
+  eventName   String
+  payload     String
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([storeId])
+  @@index([eventName])
+}
